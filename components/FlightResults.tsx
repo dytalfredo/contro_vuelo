@@ -6,14 +6,16 @@ import type { SearchResult, Route } from '../types';
 interface FlightResultsProps {
   searchResult: SearchResult | undefined;
   onPurchaseTicket: (route: Route) => void;
+  onClearSearchResults: () => void;
 }
 
-const FlightResults: React.FC<FlightResultsProps> = ({ searchResult, onPurchaseTicket }) => {
-  const [isTicketPurchased, setIsTicketPurchased] = useState(false);
+const FlightResults: React.FC<FlightResultsProps> = ({ searchResult, onPurchaseTicket, onClearSearchResults }) => {
+  const [purchaseStatus, setPurchaseStatus] = useState<'idle' | 'processing' | 'success'>('idle');
 
   useEffect(() => {
+    // Restablecer el estado de compra cuando se realiza una nueva búsqueda
     if (searchResult) {
-      setIsTicketPurchased(false);
+      setPurchaseStatus('idle');
     }
   }, [searchResult]);
 
@@ -24,10 +26,16 @@ const FlightResults: React.FC<FlightResultsProps> = ({ searchResult, onPurchaseT
     return `${h}h ${m}m`;
   };
 
-  const handlePurchase = () => {
-    if (route) {
-      onPurchaseTicket(route);
-      setIsTicketPurchased(true);
+  const handlePurchase = async () => {
+    if (searchResult?.route) {
+      setPurchaseStatus('processing');
+      // Simular retraso de API / registro
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      onPurchaseTicket(searchResult.route);
+      setPurchaseStatus('success');
+      // Mostrar mensaje de éxito antes de limpiar
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      onClearSearchResults();
     }
   };
   
@@ -40,6 +48,30 @@ const FlightResults: React.FC<FlightResultsProps> = ({ searchResult, onPurchaseT
   }
 
   const { route, details } = searchResult;
+
+  const buttonAppearance = (() => {
+    switch (purchaseStatus) {
+      case 'processing':
+        return {
+          text: 'REGISTRANDO...',
+          className: 'bg-radar-amber animate-pulse',
+          disabled: true,
+        };
+      case 'success':
+        return {
+          text: '¡VUELO REGISTRADO!',
+          className: 'bg-radar-blue',
+          disabled: true,
+        };
+      case 'idle':
+      default:
+        return {
+          text: 'COMPRAR BOLETO',
+          className: 'bg-radar-green hover:bg-white',
+          disabled: false,
+        };
+    }
+  })();
 
   return (
     <div className="p-4 animate-fadeIn">
@@ -66,10 +98,10 @@ const FlightResults: React.FC<FlightResultsProps> = ({ searchResult, onPurchaseT
           </div>
           <button
             onClick={handlePurchase}
-            disabled={isTicketPurchased}
-            className="w-full bg-radar-green hover:bg-white text-radar-bg font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline transition-all duration-300 font-orbitron tracking-wider transform hover:scale-105 disabled:bg-gray-500 disabled:cursor-not-allowed"
+            disabled={buttonAppearance.disabled}
+            className={`w-full text-radar-bg font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline transition-all duration-300 font-orbitron tracking-wider ${buttonAppearance.disabled ? 'cursor-not-allowed' : 'transform hover:scale-105'} ${buttonAppearance.className}`}
           >
-            {isTicketPurchased ? 'BOLETO COMPRADO' : 'COMPRAR BOLETO'}
+            {buttonAppearance.text}
           </button>
         </div>
       )}

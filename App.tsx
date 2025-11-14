@@ -159,7 +159,9 @@ const App: React.FC = () => {
     };
 
     setActiveAircrafts(prev => [...prev, newAircraft]);
-    // Reinicia los resultados de búsqueda para una mejor UX después de la compra
+  };
+
+  const handleClearSearchResults = () => {
     setRouteResult(undefined);
   };
 
@@ -174,7 +176,10 @@ const App: React.FC = () => {
                 <div className="bg-panel-bg border border-radar-amber rounded-lg p-6 w-full max-w-lg animate-fadeIn" onClick={(e) => e.stopPropagation()}>
                     <h2 className="text-2xl font-orbitron text-radar-amber mb-4">Estado del Vuelo: {selectedAircraft.flightNumber}</h2>
                     {isReportLoading ? (
-                        <p className="text-center animate-pulse">Generando reporte con IA de Gemini...</p>
+                        <div className="text-center">
+                            <p className="animate-pulse text-gray-300">Obteniendo reporte de vuelo de los chismes del avion...</p>
+                            <p className="text-xl font-orbitron text-radar-green mt-4 animate-pulse">Espere un momento por favor</p>
+                        </div>
                     ) : (
                         <p className="whitespace-pre-wrap text-gray-300">{statusReport}</p>
                     )}
@@ -199,6 +204,7 @@ const App: React.FC = () => {
           routeResult={routeResult}
           isLoading={isLoading}
           onPurchaseTicket={handlePurchaseTicket}
+          onClearSearchResults={handleClearSearchResults}
         />
       </div>
     </div>
