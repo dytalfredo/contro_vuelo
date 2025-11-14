@@ -1,0 +1,5 @@
+{
+  "name": "Air Traffic Control Simulator",
+  "description": "Un sistema interactivo de control de tráfico aéreo que permite a los usuarios encontrar rutas de vuelo óptimas utilizando el algoritmo de Dijkstra, comprar boletos y ver un radar simulado del tráfico aéreo. Los usuarios también pueden aterrizar vuelos simulados y obtener informes de estado de vuelo generados por IA.",
+  "requestFramePermissions": []
+}
